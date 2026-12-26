@@ -1,0 +1,149 @@
+version: v0.4
+project:
+  name: >-
+    Navier-Stokes breakdown at prescribed points of closed Riemannian three-manifolds, given a discretely self-similar profile and three cited results
+  description: >-
+    One compared theorem, ClosedNS.theorem_1_2, which is Theorem 1.2 of the paper. It assumes a
+    nonzero smooth backward discretely self-similar profile for the Navier-Stokes equations on
+    Euclidean three-space, up to one fixed orthogonal map at each return, with velocity and gradient
+    bounded by multiples of the inverse first and second power of 1 + |y| (Hypothesis 1.1 of
+    the paper), and three cited results of others about Euclidean three-space as named hypotheses.
+    Let M be a compact smooth Hausdorff three-manifold without boundary with a smooth Riemannian
+    metric and its Borel sets, not necessarily connected or orientable, nu > 0, N >= 1, and b a smooth solenoidal vector field
+    on M. There are constants K, T_0 > 0 and 0 < c <= C such that the following holds for the
+    two viscous operators of equation (1.1), the nonnegative Hodge Laplacian
+    A = d* d + d d* and A - 2 Ric, where Ric is positive on round spheres, for all
+    0 < T < T_0 and all N points of M with pairwise Riemannian distance at least K sqrt(nu T).
+    There is a smooth solenoidal initial velocity for which the unforced equations on M have a
+    solution on [0, T), smooth in space and time from time zero on, whose set of singular points
+    at time T is exactly the set of the N points. Its velocity is unique among such solutions.
+    The support of its difference from b lies in the open geodesic balls of radius
+    K sqrt(nu T) / 4 about the points, the difference is orthogonal in L^2 to all harmonic one-forms, and with
+    l = sqrt(nu T) it is at most C_p nu l^(3/p-1) in L^p for 1 <= p < 3 and at most
+    C_s nu l^(1/2-s) in H^s for 0 <= s < 1/2, with constants C_p and C_s that do not
+    depend on the viscous operator, on T and on the points, and that are not computed. The L^2 norm
+    of the covariant derivative of the velocity lies between c nu^(3/4) (T - t)^(-1/4) and
+    C nu^(3/4) (T - t)^(-1/4) for 0 <= t < T. The existence of a profile is not proved. The proof
+    uses only Lean's three standard axioms.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP, math.DG]
+  msc2020: [35Q30, 35B44, 58J35, 76D05]
+sources:
+- title: "One Flat-Space Blowup Profile Would Break Navier–Stokes at Any Nonempty Finite Set of Points on Every Closed Riemannian 3-Manifold"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25648388
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25648388
+  relationship: formalizes
+  note: >-
+    Preprint, December 26, 2026 (version 1: doi:10.5281/zenodo.25648389). Theorem 1.2 is proved
+    from Hypothesis 1.1 and three results of others that the paper cites.
+- title: "Finite-time blow-up for the Navier-Stokes equations"
+  authors: [L. Alpöge, T. Buckmaster]
+  id: "https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546"
+  type: paper
+  location: https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546
+  relationship: other
+  note: >-
+    Manuscript of November 20, 2026. Section 1.1 has the profile hypothesis. Proposition 4.1 with
+    Lemma 4.2 is the hypothesis Flat.AlpogeBuckmaster_4_1_and_4_2, Proposition 4.3 is the
+    hypothesis Flat.AlpogeBuckmaster_4_3. No Lean code of that repository is used.
+- title: "On rotated backwards self-similar solutions of the incompressible 3D Navier-Stokes equations"
+  authors: [B. Pineau, V. Vicol]
+  id: arXiv:2607.09619
+  type: paper
+  location: https://arxiv.org/abs/2607.09619v2
+  relationship: other
+  note: >-
+    Lemma 9.1, the interior bound of the space derivatives of a smooth solution in a backward
+    parabolic cylinder that contains its final time, is the hypothesis Flat.PineauVicol_9_1.
+related_formalizations:
+- id: "https://github.com/brackxm/clifford-analysis-lean"
+  relationship: builds-on
+  note: >-
+    Three short proofs in ClosedNS/Flat/HeatPotential/Gaussian.lean, that the Gaussian is a
+    Schwartz function, are adapted from ClassicalAnalysis/Gaussian/GaussianSchwartz.lean by
+    Michael Brackx (Apache License 2.0). The exponent is changed from -|x|^2/2 to -|x|^2.
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Navier-Stokes breakdown at prescribed points of closed Riemannian three-manifolds, given a discretely self-similar profile and three cited results
+  abstract: >-
+    A machine-checked proof that a nonzero smooth backward discretely self-similar profile in
+    Euclidean three-space with the decay of Alpöge and Buckmaster would allow one to prescribe the
+    singular set of an unforced Navier-Stokes flow on every closed Riemannian three-manifold: near
+    any smooth solenoidal background, for every small time T, any N >= 1 points at pairwise
+    distance at least K sqrt(nu T), where K and the bound for T depend on the
+    manifold, the metric, the viscosity nu, N, the background and the profile, but not on T and the points, are exactly the
+    singular points at time T of a flow with a suitable smooth initial velocity. This holds for the
+    nonnegative Hodge Laplacian A and for A - 2 Ric, the operator of the deformation tensor on solenoidal fields
+    (that identity is not proved in Lean). The proof takes the profile and three cited
+    results about Euclidean three-space as hypotheses. The analysis on the manifold is proved in
+    Lean from Mathlib's Riemannian metric and Levi-Civita connection: the Riemannian volume and the
+    divergence theorem, Sobolev and elliptic estimates, the heat flow on solenoidal fields, the
+    comparison with the Euclidean flow in charts, the simultaneous correction at all points, local
+    smoothness and uniqueness, and the exclusion of other singular points.
+status:
+  scope: >-
+    Theorem 1.2 of the paper with all its parts, under Hypothesis 1.1 of the paper and given three
+    cited results, each a named hypothesis of the theorem. Not proved in Lean: the existence of a
+    profile, the three cited results, which are stated and assumed, and the remark that A - 2 Ric is 2 Def* Def on solenoidal
+    fields. Also not formalized, because Theorem 1.2 does not state it and the Lean proof does not
+    need it: Lemma 2.1 uniformly for the rescaled metrics and for the heat flow on all vector fields,
+    the scalar cutoff, the constants and the powers of R and of the scale in (3.1) and (3.2), the pointwise bound of the pressure in
+    (4.1), the bounds (4.2) and (4.3) in their printed form, the exact right inverse of Lemma 5.1,
+    Proposition 5.2 for every large radius, and from Proposition 6.1 the local existence of solutions
+    and their uniqueness for initial velocities that are only in H^1, the criterion for
+    regular points from L^6 bounds alone, and the bounds of the projected heat kernel. Some intermediate steps are proved in another form, because the Lean
+    proof goes another way.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    One-forms are identified with vector fields by the metric, and two-forms with skew
+    endomorphisms of the tangent spaces. The Riemannian volume is the least measure that is at
+    least the volume in every preferred chart. The norm of H^s for 0 < s < 1 is the real interpolation norm
+    between L^2 and H^1 with the constant for which the standard spectral theorem makes it the L^2
+    norm of (1 + nabla* nabla)^(s/2) u. That identity is not proved.
+    The theorem states uniqueness of the velocity explicitly, among solutions that are smooth on
+    [0, T) x M. The mild equations in the two results of Alpöge and Buckmaster are tested against
+    the gradients of solenoidal test fields.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: ClosedNS
+  statements:
+  - source: "Theorem 1.2, given a profile (Hypothesis 1.1) and three cited results: Alpöge and Buckmaster, Proposition 4.1 with Lemma 4.2 and Proposition 4.3; Pineau and Vicol, Lemma 9.1"
+    lean: ClosedNS.theorem_1_2
+    module: RegistryChallenge
+    status: proved
