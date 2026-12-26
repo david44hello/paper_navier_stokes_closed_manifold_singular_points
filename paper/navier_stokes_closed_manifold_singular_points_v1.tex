@@ -1,0 +1,943 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={One Flat-Space Blowup Profile Would Break Navier-Stokes at Any Nonempty Finite Set of Points on Every Closed Riemannian 3-Manifold},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\PP}{\mathbb P}
+\DeclareMathOperator{\Ric}{Ric}
+\DeclareMathOperator{\diver}{div}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+
+\title[Navier--Stokes Blowup on Closed Manifolds from a Euclidean Profile]{One Flat-Space Blowup Profile Would Break Navier--Stokes at Any Nonempty Finite Set of Points on Every Closed Riemannian 3-Manifold}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35Q30; Secondary 35B44, 58J35, 76D05}
+\keywords{Navier--Stokes equations, finite-time blowup, discretely self-similar solutions, prescribed singular set, Riemannian manifolds, Hodge Laplacian}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25648389}{December 26, 2026, 06:10 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/TPTCP.CPJPF}{mathpreprints.org/TPTCP.CPJPF}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Assume the backward discretely self-similar profile hypothesis of
+Alp\"oge and Buckmaster in Euclidean three-space. On every smooth
+closed Riemannian three-manifold we construct unforced incompressible
+Navier--Stokes flow with any prescribed nonempty finite set as its
+entire first singular set. This holds for both Hodge and deformation
+tensor viscosity. The first singular time can be any sufficiently small
+positive time. We can start from any smooth solenoidal background and
+change it only inside balls of radius comparable to the diffusion length.
+As the prescribed time decreases to zero, the changes tend to zero in
+$H^s$ for every $s<1/2$ and in $L^p$ for $1\le p<3$.
+We estimate the metric error on the shrinking profile directly in the
+equation and transfer its linearized right inverse by comparing projected heat
+flows in volume coordinates.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/TPTCP.CPJPF}{mathpreprints.org/TPTCP.CPJPF} and \href{https://github.com/david44hello/paper_navier_stokes_closed_manifold_singular_points/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-26, 06:10 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25648389}{doi:10.5281/zenodo.25648389} (latest \href{https://doi.org/10.5281/zenodo.25648388}{25648388}) \textperiodcentered{} \href{https://github.com/david44hello/paper_navier_stokes_closed_manifold_singular_points/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+
+\section{Introduction}
+Can curvature prevent a local mechanism for singularity formation?
+There are two ways it might enter the problem. The highest spatial
+derivatives in the equation have variable coefficients even near the
+developing singularity. Also, prescribing a velocity in one chart
+changes the pressure throughout the manifold. We prove that a particular
+Euclidean breakdown mechanism survives both effects.
+
+Let $(M,g)$ be smooth, compact and without boundary, of dimension three.
+For a metric $h$ identify vectors with one-forms using $h$. Let
+$A_h=\dd\dd^*+\dd^*\dd$ be the nonnegative Hodge Laplacian, and
+let $\Ric_h$ act as an endomorphism. Set
+\[
+ C_h=0\quad\text{or}\quad C_h=2\Ric_h .
+\]
+We study the two equations, with constant viscosity $\nu>0$,
+\begin{equation}\label{eq:NS}
+ \partial_t u+\nabla^g_u u+\nu(A_g-C_g)u+\operatorname{grad}_g p=0,
+ \qquad \diver_g u=0 .
+\end{equation}
+On solenoidal fields the second choice gives $2\operatorname{Def}^*
+\operatorname{Def}$, where $\operatorname{Def}$ is the symmetric part
+of the covariant derivative of the velocity one-form. Indeed the
+commutator in $-\nabla^j\nabla_i u_j$ contributes $-\Ric_g u$,
+whereas $A_g=\nabla^*\nabla+\Ric_g$. We use no orientability assumption.
+Here $\nabla^g$ is the Levi--Civita connection, $B_g(p,r)$ is the geodesic
+ball, and a field $u$ is solenoidal if $\diver_g u=0$.
+A point $p_0$ is singular at time $T$ if the velocity is unbounded
+in every $(T-r^2,T)\times B_g(p_0,r)$ with $0<r<\sqrt T$.
+
+\begin{hypothesis}[{\cite[Section 1.1]{AB}}]\label{hyp:profile}
+There are smooth fields $W,q$ on $\R\times\R^3$, with $W$ vector
+valued and not identically zero, a period $S_0>0$, a matrix $O\in O(3)$ and a constant $C<\infty$,
+with $q$ scalar, such that for all $(\sigma,y)\in\R\times\R^3$
+\begin{align*}
+ \partial_\sigma W+\tfrac12(W+y\cdot\nabla W)-\Delta W
+     +(W\cdot\nabla)W+\nabla q&=0,\qquad \diver W=0,\\
+ W(\sigma+S_0,y)&=O W(\sigma,O^{-1}y),\\
+ |W(\sigma,y)|+(1+|y|)|\nabla W(\sigma,y)|&\le C(1+|y|)^{-1}.
+\end{align*}
+\end{hypothesis}
+We assume this profile throughout. We do not establish its existence
+or check a numerical certificate.
+
+\begin{theorem}\label{thm:main}
+Under Hypothesis~\ref{hyp:profile}, fix $(M,g)$ as above, $\nu>0$,
+an integer $N\ge1$ and a smooth solenoidal field $b$. There are
+$K,T_0>0$ and $0<c\le C<\infty$ such that the following holds for either viscosity in
+\eqref{eq:NS}. For $0<T<T_0$ put $\ell=\sqrt{\nu T}$ and take any
+$p_1,\ldots,p_N\in M$ with pairwise distances at least $K\ell$.
+There is a smooth solenoidal datum $u_0$ whose smooth solution on
+$[0,T)$ has first singular time $T$, with singular set exactly
+$\{p_1,\ldots,p_N\}$ at $T$. Moreover,
+\begin{align*}
+ \supp(u_0-b)&\subset \bigcup_{i=1}^N B_g(p_i,K\ell/4),\\
+ \norm{u_0-b}_{L^p(g)}&\le C_p\nu\ell^{3/p-1}\qquad (1\le p<3),\\
+ \norm{u_0-b}_{H^s(g)}&\le C_s\nu\ell^{1/2-s}\qquad (0\le s<1/2).
+\end{align*}
+The change is orthogonal to all harmonic one-forms. Throughout
+$0\le t<T$,
+\[
+ c\,\nu^{3/4}(T-t)^{-1/4}
+ \le \norm{\nabla^g u(t)}_{L^2(g)}
+ \le C\,\nu^{3/4}(T-t)^{-1/4}.
+\]
+All constants are independent of $T$ and the allowed locations.
+\end{theorem}
+
+For fixed distinct points the separation condition is automatic at
+sufficiently short times. The Sobolev convergence also holds at negative
+orders by the $L^2$ estimate. The orthogonality concerns the initial
+change only.
+
+\paragraph{Relation to previous work.}
+Alp\"oge and Buckmaster \cite[Theorem~1.1]{AB} obtain breakdown on
+$\R^3$ and on the flat torus under Hypothesis~\ref{hyp:profile}.
+Their Proposition~4.3 supplies the right inverse used here, including
+the freedom to change the initial velocity in finitely many directions.
+Jaswal \cite[Theorem~1.2 and Section~3]{Jaswal} localizes initial changes
+near a given periodic background, and already obtains convergence to it in
+the same two ranges, $L^p$ for $1\le p<3$ and $H^s$ for $s<1/2$. Chen \cite[Theorem~1.2]{Chen} proves the prescribed
+singular set, diffusion-scale separation, and rates on the flat torus.
+Theorem~\ref{thm:main} has the form of Chen's theorem.
+Our chartwise approximate inverse adapts \cite[Section~6.3]{AB}.
+We combine the centers following \cite[Sections~3--4]{Chen}.
+In smooth bounded Euclidean domains with a no-slip boundary,
+\cite[Theorem~1.2]{Wall} prescribes the finite interior singular set by
+localizing projected heat responses. There the metric is flat and there
+is a wall. Here the metric is arbitrary and there is no boundary, so neither
+result contains the other. We explain the relation to
+that argument in Section~\ref{sec:transfer}.
+
+\paragraph{What is new.}
+The effect of the metric is controlled by two new estimates: a comparison
+of projected Hodge heat flows whose leading coefficients vary
+(Lemma~\ref{lem:transfer}), and a direct estimate of the error that the
+metric makes on the singular profile (Lemma~\ref{lem:defect}).
+A comparison of the heat responses alone, with a small constant multiplying the
+usual singular time kernel, suffices for the linearized equation.
+Applied directly to the quadratic self-interaction of the profile,
+it would give an error of the same order in time as the profile.
+We instead estimate the differential equation defect in coordinates
+where divergence is Euclidean and the metric is flat to first order.
+This gives a gain at the singular time. The perturbation argument then
+works for both viscous operators, including their low spatial modes.
+
+\section{Uniform estimates after rescaling}\label{sec:geometry}
+
+We normalize the viscosity and terminal time to one by changing the
+metric to $h=g_\eps=\eps^{-2}g$ with $\eps=\sqrt{\nu T}\le1$.
+The new velocity is $T u(Tt)$ as a vector on $M$ and the new pressure
+is $T^2\eps^{-2}p(Tt)$. The connection and the divergence are unchanged,
+while $A_h,C_h$ and the gradient of a function are $\eps^2$ times
+their counterparts for $g$. Thus \eqref{eq:NS} has the asserted
+normalization. Until we return to physical variables all global norms
+on $M$ use $h$. Let $P_h$ be the orthogonal projection onto solenoidal
+fields, including the harmonic fields, and $S_h(t)=\exp(-t A_h)$.
+They commute by Hodge decomposition. Write
+\[
+ \norm{v}_{Z_\eps}=\norm{\nabla^h v}_2+\eps\norm{v}_2,\qquad
+ X_\eps=\{v\in Z_\eps:\diver_h v=0\},
+\]
+where $Z_\eps=H^1(TM)$ with the indicated norm, and take the dual
+$Z_\eps^*$ with respect to the $L^2(h)$ pairing. The same notation for
+the norm will be used on scalar functions.
+
+\begin{lemma}\label{lem:basic}
+Uniformly in $0<\eps\le1$, $\norm{v}_6\lesssim\norm{v}_{Z_\eps}$.
+For $0<t\le1$, either $S_h(t)$ or $S_h(t)P_h$ maps into $Z_\eps$
+with the following bounds:
+\[
+\begin{array}{c|cccc}
+\text{input}& Z_\eps & L^2 & L^{3/2} & Z_\eps^*\\ \hline
+\text{bound up to a constant}&1&t^{-1/2}&t^{-3/4}&t^{-1}.
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Scale the ordinary Sobolev inequality on $(M,g)$, applied to
+the length of the field. The Weitzenb\"ock formula and
+$\norm{\Ric_h}_\infty\lesssim\eps^2$ give uniform equivalence of the
+$Z_\eps$ norm with $\norm{(A_h+\eps^2)^{1/2}v}_2$.
+Functional calculus gives the first two bounds, and duality and the
+semigroup law give the last. Interpolate the $L^2$ and $L^6$ output
+bounds from $L^2$ to get an $L^2$ to $L^3$ bound of order $t^{-1/4}$.
+Dualize and use the $L^2$ to $Z_\eps$ estimate at the other half-step.
+\end{proof}
+
+\paragraph{Charts.}
+At any center use normal coordinates $z$ for $g$ based on an orthonormal
+frame. If the volume density is $m(z)$, set $x_1=z_1$, $x_2=z_2$,
+$x_3=\int_0^{z_3}m(z_1,z_2,r)\,\dd r$. Since $m=1+O(|z|^2)$,
+this change has identity differential and zero second differential
+at the center. It makes the density one. In $y=x/\eps$ the metric
+$h$ has density one as well. For $|y|<8R$, $R\ge1$ and $\eps R$
+small enough,
+\begin{equation}\label{eq:charts}
+ |h-I|\lesssim\eps^2|y|^2,\qquad
+ |\partial h|\lesssim\eps^2 |y|,\qquad
+ |\partial^2 h|\lesssim\eps^2.
+\end{equation}
+These and all fixed-order chart bounds are uniform by compactness
+of the orthonormal frame bundle. Thus divergence is the ordinary
+coordinate divergence. On any such ball the norm
+\[
+ \norm{w}_{D_R}=\norm{w}_{L^6(B_R)}+\norm{\partial w}_{L^2(B_R)}
+\]
+on the concentric ball of radius $R$ is bounded by a fixed multiple
+of the global $Z_\eps$ norm, by the Sobolev inequality and
+$\norm{w}_{L^2(B_R)}\lesssim R\norm{w}_{L^6(B_R)}$.
+Conversely the $Z_\eps$ norm of a field compactly supported in the chart
+is controlled by these two Euclidean terms on the chart. In the next three sections we take $R\ge1$ with $\eps R$
+sufficiently small, and allow any centers and frames for which the
+$8R$ charts are pairwise disjoint. All estimates are uniform over
+these choices. Further size requirements on $R$ and $\eps$ will be
+indicated as needed.
+
+\paragraph{Time weights.}
+Set $\delta_t=1-t$. For $0\le\alpha<1/4$ let
+$Y^\alpha_\eps$ consist of continuous functions $[0,1)\to X_\eps$
+with finite norm $\sup_{t<1}\delta_t^{1/4-\alpha}\norm{v(t)}_{Z_\eps}$.
+Use $Y^\alpha$ for the same construction with the Euclidean space
+$X=\dot H^1_\sigma(\R^3)$ of solenoidal $L^6$ fields with square
+integrable gradient, norm $\norm{\partial v}_2$. Use $D_R^\alpha$
+for the local norm with the same time weight.
+Write $S(t)=e^{t\Delta}$ and $P$ for the Euclidean heat flow and
+Leray projection. Define
+\[
+ B_h(v,w)(t)=-\tfrac12\int_0^t S_h(t-s)P_h
+  (\nabla^h_{v(s)}w(s)+\nabla^h_{w(s)}v(s))\,\dd s
+\]
+and $B$ analogously on $\R^3$. Then
+\begin{equation}\label{eq:bil}
+ \norm{B_h(v,w)}_{Y^\alpha_\eps}
+ \lesssim_\alpha \norm{v}_{Y^0_\eps}\norm{w}_{Y^\alpha_\eps},
+\end{equation}
+with the same assertion in Euclidean space. Indeed the input is
+estimated in $L^{3/2}$ by H\"older, and
+\[
+ \int_0^t(t-s)^{-3/4}\delta_s^{-1/2+\alpha}\,\dd s
+ \lesssim_\alpha\delta_t^{-1/4+\alpha}
+\]
+by setting $t-s=\delta_t z$. In Euclidean space the same heat bound
+follows from Sobolev and duality as above. A factor bounded uniformly
+in $Z_\eps$ against a $Y^0_\eps$ factor gives bounded output in
+$Y^\alpha_\eps$ for $\alpha<1/4$ by the same inequality.
+Continuity on compact time intervals follows by integrability
+at the upper endpoint and strong heat continuity. Finally
+\begin{equation}\label{eq:ric}
+ \mathcal C_h v(t)=\int_0^t S_h(t-s)P_h C_h v(s)\,\dd s,\qquad
+ \norm{\mathcal C_h v}_{Y^\alpha_\eps}\lesssim\eps\norm{v}_{Y^0_\eps},
+\end{equation}
+using $\norm{C_h v}_2\lesssim\eps\norm{v}_{Z_\eps}$ and the $L^2$
+input estimate. Thus for either choice of $C_h$ the normalized mild
+equation for datum $v_0$ is
+\[
+ v=S_h(\cdot)v_0+B_h(v,v)+\mathcal C_h v .
+\]
+
+\section{Comparison of the projected heat flows}\label{sec:transfer}
+
+We compare the responses to a single localized input, as in
+\cite[Lemma~2.2]{Wall}. There a curl cutoff keeps the comparison
+field solenoidal for the Dirichlet Stokes evolution. Here we use the
+Hodge heat flow on all vector fields. This allows a scalar cutoff
+at the expense of a gradient error at time zero. The new difficulty
+is a second-order error throughout the chart, including the support
+of the input.
+
+Put $h=g_\eps$. In the scaled volume chart at $p_i$ write $T_i$
+for the transfer of a vector field by its coordinate components,
+extended by zero outside the chart. Take $\chi_R(y)=\chi(y/R)$
+with $\chi\in C_c^\infty(B_3)$ equal to one on $B_2$.
+
+\begin{lemma}\label{lem:transfer}
+For $R\ge1$, $\eps$ sufficiently small depending on $R$, and
+$f\in L^{3/2}(\R^3;\R^3)$ supported in $\overline B_R$, one has
+\begin{equation}\label{eq:transfer}
+ \norm{S_h(t)P_h T_i f-T_i(\chi_R S(t)P f)}_{Z_\eps}
+ \le (C R^{-1/2}+C_R\eps^2)t^{-3/4}\norm{f}_{3/2}
+ \qquad (0<t\le1).
+\end{equation}
+For a fixed finite-dimensional space $E$ of smooth compactly
+supported solenoidal fields and $R$ large enough to contain their
+supports in $B_R$, one has
+\begin{equation}\label{eq:transfer-E}
+ \sup_{0\le t\le1}
+ \norm{S_h(t)T_i\gamma-T_i(\chi_R S(t)\gamma)}_{Z_\eps}
+ \le (C_E R^{-7/2}+C_{R,E}\eps^2)\norm{\gamma}_X
+ \qquad(\gamma\in E).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first take $f$ smooth and supported in $B_R$. Write
+$w(s)=S(s)Pf$ and $V(s)=T_i(\chi_R w(s))$. For $0\le s\le1$,
+\begin{equation}\label{eq:transfer-tail}
+ |\partial^m w(s,y)|\le C_m |y|^{-3-m}\norm f_1
+ \qquad (|y|\ge2R,\ m=0,1),
+\end{equation}
+where $\partial$ denotes differentiation in $y$. Indeed the kernel
+of $S(s)P$ is the heat kernel $G_s$ times the identity plus
+the Hessian of $\int_s^\infty G_b\,\dd b$. Off the diagonal the
+bound follows by integrating the differentiated Gaussian estimates
+from zero to infinity for the Hessian term and using
+$|y-z|\ge |y|/2$ on the input support. This is the same decay used
+for the cutoffs in \cite[Lemma~2.2]{Wall}.
+
+\paragraph{Initial projection.}
+Write $f=Pf+\partial q$ with $q=\Delta^{-1}\diver f$ on $\R^3$.
+The Newton kernel gives $|q(y)|\lesssim |y|^{-2}\norm f_1$ for
+$|y|\ge2R$, and the Euclidean Riesz transform bound gives
+$\norm{\partial q}_{3/2}\lesssim\norm f_{3/2}$. We have
+\[
+ P_h T_i f-V(0)
+   =P_h T_i(\chi_R\partial q)-(I-P_h)V(0).
+\]
+In the first term subtract the metric gradient of the extension of
+$\chi_R q$, which $P_h$ annihilates. The remaining field before
+projection has components
+\[
+ \chi_R(I-h^{-1})\partial q-q h^{-1}\partial\chi_R .
+\]
+Here $h^{-1}$ is the inverse metric matrix in the chart.
+The two terms have respective $L^{3/2}$ and $L^2$ bounds
+$C_R\eps^2\norm f_{3/2}$ and $C R^{-3/2}\norm f_1$.
+
+For the second projection error, the volume coordinate identity gives
+$\diver_h V(0)=\partial\chi_R\cdot Pf$ on the chart and zero elsewhere.
+By \eqref{eq:transfer-tail},
+\[
+ \norm{(I-P_h)V(0)}_2
+ \le C\norm{\diver_h V(0)}_{6/5}
+ \le C R^{-3/2}\norm f_1 .
+\]
+Indeed one tests against gradients of scalar functions of unit
+gradient norm in $L^2$, subtracting their means on each component.
+The scalar Sobolev--Poincar\'e inequality from $L^2$ gradients
+to $L^6$ has the same constant for $g$ and $\eps^{-2}g$ by scaling.
+Since $\norm f_1\le C R\norm f_{3/2}$, Lemma~\ref{lem:basic}
+bounds $\norm{S_h(t)(P_h T_i f-V(0))}_{Z_\eps}$ by
+\[
+ C\big(R^{-1/2}t^{-1/2}+C_R\eps^2 t^{-3/4}\big)\norm f_{3/2}.
+\]
+
+\paragraph{Evolution in the chart.}
+In coordinates the operator $A_h$ is $-\Delta+D_h$, where $D_h$
+has order two. On $B_{3R}$ all its coefficients and the first
+derivatives of its leading coefficients are bounded by $C_R\eps^2$.
+This follows by writing the connection Laplacian plus Ricci curvature
+in the scaled chart. Thus
+\[
+ (\partial_s+A_h)V(s)
+ = T_i\big(-2\partial\chi_R\cdot\partial w(s)-(\Delta\chi_R)w(s)\big)
+       +F(s),\qquad F(s)=T_i D_h(\chi_R w(s)).
+\]
+By \eqref{eq:transfer-tail} the first field on the right costs
+$C R^{-7/2}\norm f_1$ in $L^2$. Its heat integral up to $t$
+therefore costs $C t^{1/2} R^{-7/2}\norm f_1$ in $Z_\eps$.
+
+For the variable coefficients we use both estimates
+\begin{align*}
+ \norm{F(s)}_{Z_\eps^*}
+ &\le C_R\eps^2\norm{w(s)}_{H^1(\R^3)}
+ \le C_R\eps^2 s^{-3/4}\norm f_{3/2},\\
+ \norm{F(s)}_2
+ &\le C_R\eps^2\norm{w(s)}_{H^2(\R^3)}
+ \le C_R\eps^2 s^{-5/4}\norm f_{3/2} .
+\end{align*}
+For the dual bound integrate once by parts in the terms of order
+two, including the metric factor from the vector pairing. The
+coordinate $H^1(B_{3R})$ norm of the test field is bounded by
+$C_R$ times its $Z_\eps$ norm, by the uniform $L^6$ embedding and
+the connection coefficients. The last inequalities follow from
+the $L^{3/2}$ bound for $P$ and the Euclidean heat estimates
+$\norm{\partial^m S(s)}_{3/2\to2}\le C_m s^{-1/4-m/2}$.
+Using the dual bound only on the earlier half of the time
+interval gives, by Lemma~\ref{lem:basic},
+\begin{align*}
+ \left\|\int_0^t S_h(t-s)F(s)\,\dd s\right\|_{Z_\eps}
+ &\le C_R\eps^2\norm f_{3/2}
+ \left(\int_0^{t/2}\frac{s^{-3/4}}{t-s}\,\dd s
+       +\int_{t/2}^t\frac{s^{-5/4}}{\sqrt{t-s}}\,\dd s\right)\\
+ &\le C_R\eps^2 t^{-3/4}\norm f_{3/2}.
+\end{align*}
+Variation of constants for $V$ now gives \eqref{eq:transfer}.
+For each $t>0$ both sides of the comparison depend continuously
+on the input in $L^{3/2}$, by Lemma~\ref{lem:basic} and the
+Euclidean heat estimates with the fixed cutoff. Density proves
+the assertion for general $f$.
+
+For $f=\gamma\in E$ both initial projection errors vanish since
+$T_i\gamma$ is solenoidal in volume coordinates. The bound
+$\norm{S(s)\gamma}_{H^2}+\norm\gamma_1\le C_E\norm\gamma_X$
+is uniform through $s=0$ by finite dimensionality. Use the $L^2$
+bound for $F$ with this uniform estimate over the whole interval.
+Together with the cutoff estimate this proves \eqref{eq:transfer-E}.
+\end{proof}
+
+\section{The error on a shrinking profile}\label{sec:defect}
+
+Write $U(t,y)=\delta_t^{-1/2} W(-\log\delta_t,y/\sqrt{\delta_t})$.
+The following bounds hold with $d=\sqrt{\delta_t}+|y|$:
+\begin{equation}\label{eq:profile-bounds}
+ |\partial^m U|\lesssim d^{-1-m}\quad(0\le m\le2),\qquad
+ |\partial_t U|+|\partial \pi|\lesssim d^{-3},\qquad
+ |\pi|\lesssim d^{-2},
+\end{equation}
+where $\pi$ is a choice of pressure. The second derivative bound
+is \cite[Remark~1.2]{AB}. To see the scale explicitly, apply
+\cite[Lemma~9.1]{PV} on a backward cylinder of radius $d/4$:
+either $|y|\ge d/2$ or $\sqrt{\delta_t}\ge d/2$, so the velocity
+there is $O(d^{-1})$. The profile solution exists for all $t<1$,
+and one can take a limit to the top of the cylinder. For completeness take
+$\pi=(-\Delta)^{-1}\partial_i\partial_j(U_i U_j)$, summed over
+$i,j$. This is a pressure by the projected mild equation
+\cite[Proposition~4.1]{AB} (apply the heat operator in distributions).
+At each evaluation point use a fixed cutoff when differentiating.
+Localize $U_i U_j$ to a ball of radius $d/2$
+with a smooth cutoff equal to one on the concentric ball of radius
+$d/4$. Move two derivatives onto this product, costing $O(d^{-4})$.
+Integration against the Newton kernel or its first derivative gives
+the asserted local bounds. On the complement the kernels are bounded
+by $C|y-z|^{-3}$ and $C|y-z|^{-4}$. The integral of $|U(z)|^2$
+on $B(y,L)$ is $O(L)$ for $L\ge d/4$, by the bound by $C|z|^{-2}$
+for the square. Summing annuli gives the same estimates there.
+The equation now bounds the time derivative.
+
+\begin{lemma}\label{lem:defect}
+There is a smooth Euclidean solenoidal field $a(t)$ supported in
+$B_R$, equal to $U$ on $B_{R/2}$, with
+\[
+ \sup_{0\le t<1}\norm{a(t)-U(t)}_X\lesssim R^{-1/2}.
+\]
+Set $a_i=T_i a$ and $a_M=\sum_i a_i$. There exists a smooth pressure
+$\pi_M$ on $[0,1)\times M$ such that
+\begin{equation}\label{eq:defect}
+ \sup_{t<1}\norm{\partial_t a_M+A_h a_M+
+       \nabla^h_{a_M}a_M+\operatorname{grad}_h\pi_M}_2
+ \le C_N(R^{-3/2}+\eps^2 R^{1/2}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a smooth scalar cutoff $\eta(y/R)$ equal to one on $B_{3R/5}$
+and zero outside $B_{4R/5}$. Correct $\eta(y/R)U$ by subtracting a
+compactly supported solution of the divergence equation with source
+$\partial(\eta(y/R))\cdot U$. This source has zero integral.
+We give the details of the bounded operation needed on the fixed
+annulus $1/2<|z|<1$, $z=y/R$.
+
+Cover the fixed support of $\partial\eta$ by finitely many open boxes
+compactly contained in the annulus with connected overlap graph.
+Split by a partition of unity, then starting at the leaves of a spanning
+tree transfer each integral to the parent using a fixed bump of integral
+one in the overlap. Each piece $f$ now has integral zero. On its box let
+$P_j$ replace dependence on coordinate $j$ by a fixed smooth
+compactly supported unit-integral bump times the integral in that
+coordinate. Write $f=\sum_{j=1}^3(I-P_j)P_1\cdots P_{j-1}f$
+and take the primitive in coordinate $j$ of term $j$, starting at
+the lower face. These components have compact support in the box.
+The resulting linear operator is bounded from $C^m$ to $C^m$ for
+$m=0,1,2$ and commutes with time differentiation. In scaled coordinates
+the source for $\diver_z$ is $\partial\eta(z)\cdot U(t,Rz)$.
+Consequently the correction has spatial derivatives of orders $m\le2$
+bounded by $C R^{-1-m}$ in $y$ and time derivative bounded by
+$C R^{-3}$. This proves the support and $X$ assertions by
+\eqref{eq:profile-bounds}. This cutoff serves the purpose of
+\cite[Section~5]{AB} while controlling the time derivative on the annulus.
+
+Use the same scalar cutoff on $\pi(t,y)-\pi(t,R e_1)$ in each chart
+and sum the extensions to define $\pi_M$. Here $e_1=(1,0,0)$.
+The difference is smooth since its gradient is the gradient of the
+smooth profile pressure and its value at $R e_1$ is fixed. It is
+$O(R^{-2})$ on the transition annulus. In the formulas below for the
+cutoff pressure we understand this normalization.
+In the annulus $R/2<|y|<R$ the Euclidean equation defect is $O(R^{-3})$
+pointwise and elsewhere it is zero. The transfer preserves divergence.
+By \eqref{eq:charts} the additional errors in each chart are bounded by
+\[
+ C\eps^2\big[|y|^2(|\partial^2 a|+|\partial(\eta(y/R)\pi)|)
+       +|y|(|\partial a|+|a|^2)+|a|\big]
+ \lesssim \eps^2(\sqrt{\delta_t}+|y|)^{-1}.
+\]
+Indeed the second derivatives come from the principal coefficients
+of the connection Laplacian, the first derivatives from the connection,
+and the zeroth-order coefficients are $O(\eps^2)$. The change to the
+convective derivative contributes the connection applied to two
+velocities. The $L^2$ norm of $|y|^{-1}$ on $B_R$ is $O(R^{1/2})$.
+Disjoint supports give \eqref{eq:defect}.
+\end{proof}
+
+In particular $\norm{a_M}_{Y^0_\eps}\lesssim_N1$ by the chart bounds
+and the Euclidean Sobolev embedding. Applying $P_h$ and integrating
+\eqref{eq:defect}, we obtain for every $0\le\alpha<1/4$
+\begin{equation}\label{eq:mild-defect}
+ \norm{a_M-S_h(\cdot)a_M(0)-B_h(a_M,a_M)}_{Y^\alpha_\eps}
+ \lesssim_N R^{-3/2}+\eps^2 R^{1/2}.
+\end{equation}
+Here the time kernel is $C(t-s)^{-1/2}$ by Lemma~\ref{lem:basic}.
+The Ricci perturbation \eqref{eq:ric} will be added separately.
+
+\section{Correcting all centers simultaneously}\label{sec:glue}
+
+We use the following precise input from \cite[Proposition~4.3]{AB}.
+For the profile $U$ there exist $0<\kappa<1/4$, a finite-dimensional
+space $E$ of smooth compactly supported solenoidal fields in $\R^3$,
+and a bounded linear map $\mathcal R:Y^\kappa\to E\times Y^\kappa$
+such that for every $F\in Y^\kappa$, writing $(\gamma,v)=\mathcal R F$,
+\begin{equation}\label{eq:ab}
+ v-2B(U,v)-S(\cdot)\gamma=F.
+\end{equation}
+The norm on $E$ is the $X$ norm. Thus no spectral restriction on
+the profile beyond Hypothesis~\ref{hyp:profile} is imposed.
+Choose $R$ large enough to contain the supports of $E$ in $B_R$.
+In what follows constants may depend on the profile, $(M,g)$ and $N$.
+Write $\omega=C R^{-1/2}+C_R\eps^2$, allowing the constants to
+increase a fixed number of times. We take $R$ large first, then $\eps$
+small. The constants outside $\omega$ are uniform in this order.
+
+\begin{lemma}\label{lem:inverse}
+For $R\ge R_0$ and $0<\eps\le\eps_0(R)$, with $R_0$ large
+and $\eps_0(R)$ small enough, the map
+\[
+ \mathcal L(\boldsymbol\gamma,z)=
+ z-2B_h(a_M,z)-\sum_{i=1}^N S_h(\cdot)T_i\gamma_i
+\]
+from $E^N\times Y^\kappa_\eps$ to $Y^\kappa_\eps$ has a bounded
+linear right inverse with uniform norm.
+\end{lemma}
+\begin{proof}
+In each chart we adapt the local norm and approximate inverse of
+\cite[Section~6.3, (6.7)--(6.15)]{AB}, in particular the choice
+in (6.12). We combine the centers as in \cite[Sections~3--4]{Chen}. Denote restriction in chart components to $B_R$ by $J_i$,
+so $\norm{J_i z}_{D_R^\kappa}\lesssim\norm{z}_{Y^\kappa_\eps}$.
+For a continuous local field $\zeta$ with finite $D_R^\kappa$ norm,
+form the following sources in $B_R$ and extend the sources by zero.
+Both vanish near the boundary since $a$ does. Put
+\[
+ f(\zeta)=-a\cdot\partial\zeta-\zeta\cdot\partial a,\qquad
+ f_i(\zeta)=-\nabla^h_a\zeta-\nabla^h_\zeta a
+\]
+in the scaled coordinates of chart $i$. Form the two responses
+\[
+ A\zeta(t)=\int_0^t S(t-s)P f(\zeta(s))\,\dd s,\qquad
+ A_i\zeta(t)=\int_0^t S_h(t-s)P_h T_i f_i(\zeta(s))\,\dd s ,
+\]
+where $a=a(s)$ inside each integral. In particular,
+$2B_h(a_M,z)=\sum_i A_i J_i z$.
+By H\"older and Lemma~\ref{lem:defect},
+\begin{align*}
+ \norm{f(\zeta(s))}_{3/2}
+ &\lesssim\delta_s^{-1/2+\kappa}\norm{\zeta}_{D_R^\kappa},\\
+ \norm{f_i(\zeta(s))-f(\zeta(s))}_{3/2}
+ &\le C_R\eps^2\delta_s^{-1/2+\kappa}\norm{\zeta}_{D_R^\kappa}.
+\end{align*}
+The latter uses only the Christoffel symbols and the local
+$L^6$ bounds on both fields. The heat estimates used in
+\eqref{eq:bil} therefore give
+\[
+ \norm{A\zeta}_{Y^\kappa}+\norm{A_i\zeta}_{Y^\kappa_\eps}
+ \lesssim\norm{\zeta}_{D_R^\kappa}.
+\]
+By Lemma~\ref{lem:transfer} and the same time integral,
+\begin{equation}\label{eq:response}
+ \norm{A_i\zeta-T_i(\chi_R A\zeta)}_{Y^\kappa_\eps(Z)}
+ \le\omega\norm{\zeta}_{D_R^\kappa}.
+\end{equation}
+Here the notation on the left means the weighted norm with values
+in $Z_\eps$, without any divergence condition. Also
+$\norm{S_h(\cdot)T_i\gamma}_{Y^\kappa_\eps}\lesssim\norm{\gamma}_X$
+by Lemma~\ref{lem:basic} and the fixed supports of $E$.
+
+For $G\in Y^\kappa_\eps$ choose
+\begin{align*}
+ (\gamma_i,v_i)&=\mathcal R(A J_iG),&
+ \zeta_i&=J_iG+v_i|_{B_R},\\
+ z&=G+\sum_i(A_i\zeta_i+S_h(\cdot)T_i\gamma_i).
+\end{align*}
+The map $Q:G\mapsto(\boldsymbol\gamma,z)$ is uniformly bounded.
+Since $A(v_i|_{B_R})=2B(a,v_i)$, \eqref{eq:ab} gives
+\[
+ v_i=A\zeta_i+S(\cdot)\gamma_i+2B(U-a,v_i).
+\]
+The last term has $Y^\kappa$ norm at most
+$C R^{-1/2}\norm{G}_{Y^\kappa_\eps}$ by \eqref{eq:bil} and
+Lemma~\ref{lem:defect}. On chart $i$ the truncated Euclidean
+responses from the other centers vanish. This use of truncated responses
+follows \cite[Section~3]{Wall}. Thus \eqref{eq:response}
+and \eqref{eq:transfer-E}, restricted to that chart, give
+\[
+ \norm{\zeta_i-J_i z}_{D_R^\kappa}\le C\omega\norm{G}_{Y^\kappa_\eps}.
+\]
+As $\mathcal L QG-G=\sum_i A_i(\zeta_i-J_i z)$, we can arrange
+$\norm{\mathcal L Q-I}<1/2$. The desired inverse on the right
+is $Q(\mathcal L Q)^{-1}$.
+\end{proof}
+
+\begin{proposition}\label{prop:glue}
+For every sufficiently small $\eta>0$ and every $R$ sufficiently
+large depending on $\eta$, there are $\rho,\eps_0>0$ such that the
+following holds uniformly for all admissible charts, both choices of
+$C_h$, and $0<\eps\le\eps_0$. For any smooth solenoidal $b_0$
+with $\norm{b_0}_{X_\eps}\le\rho$ there are
+$\gamma_i\in E$ and $z\in Y^\kappa_\eps$ with
+$\sum_i\norm{\gamma_i}_X+\norm z_{Y^\kappa_\eps}\le\eta$
+such that $a_M+z$ solves the normalized mild equation with datum
+\[
+ b_0+\sum_i T_i(a(0)+\gamma_i).
+\]
+\end{proposition}
+\begin{proof}
+The contraction follows \cite[Lemma~4.8]{AB} and \cite[(4.1)]{Chen}.
+Put $D=a_M-S_h(\cdot)a_M(0)-B_h(a_M,a_M)$.
+Apply the right inverse in Lemma~\ref{lem:inverse} to
+\[
+ S_h(\cdot)b_0-D+\mathcal C_h(a_M+z)+B_h(z,z)
+\]
+and take its second component as a map of $z$. On the ball of
+radius $\eta$ its Lipschitz constant is at most $C(\eps+\eta)$
+by \eqref{eq:bil} and \eqref{eq:ric}. The sum of both output norms
+is bounded by
+\[
+ C\big(\norm{b_0}_{X_\eps}+R^{-3/2}+\eps^2R^{1/2}+
+           \eps(1+\eta)+\eta^2\big)
+\]
+by \eqref{eq:mild-defect}. These bounds can be made at most $1/2$
+and $\eta$, respectively, in the stated order. At the fixed point
+the first component supplies the $\gamma_i$. Applying $\mathcal L$
+and expanding gives exactly the mild equation, including the Ricci
+term. Evaluation at zero gives the asserted datum.
+\end{proof}
+
+\section{Classical solutions and regular points}\label{sec:regular}
+
+Fix a smooth metric $h$ on $M$ throughout this section. All constants
+may depend on it. In particular no uniform kernel estimate as the
+metric varies is used here.
+
+\begin{proposition}\label{prop:regular}
+For either choice of $C_h$, a solenoidal $H^1$ datum gives a unique
+local strong solution, continuous in $H^1$. Any continuous $H^1$
+mild solution on $[0,1)$ with smooth solenoidal datum is this strong
+solution throughout $[0,1)$, and is smooth there together with the
+pressure normalized to have mean zero on each component.
+
+Let $u$ be such a mild solution on $[0,1)$ and $D\subset M$ open.
+If there are $C<\infty$, $0<\kappa<1/4$ such that for all $1/2\le t<1$
+\begin{equation}\label{eq:regular-input}
+ \norm{u(t)}_{L^6(M)}\le C(1-t)^{-1/4},\qquad
+ \norm{u(t)}_{L^6(D)}\le C(1-t)^{-1/4+\kappa},
+\end{equation}
+then the velocity is uniformly bounded on $[1/2,1)\times D'$ for
+each $D'\Subset D$.
+\end{proposition}
+
+The local argument uses the separation of distant pressure sources
+as in Chen \cite[Section~4]{Chen} and a nested sequence of estimates
+as in the interior argument of \cite[Section~4]{Wall}. Here we
+iterate directly on the velocity, using the projected Hodge heat
+kernel to include the pressure.
+
+\begin{proof}
+\emph{Local theory.}
+Write $A=A_h$, $P=P_h$, $S=S_h$, and use the metric $h$ for all
+derivatives and norms below. By elliptic regularity and interpolation
+the $H^s$ norm is equivalent to $\norm{(I+A)^{s/2}\,\cdot\,}_2$,
+with negative orders obtained by duality. Thus $P$ is bounded on
+these spaces by commutation, and $S(\tau)$ gains $a\ge0$ derivatives
+at cost $C_a\tau^{-a/2}$ for $0<\tau\le1$.
+For $s\ge1$ the Sobolev product estimate in dimension three gives
+\[
+ \norm{v\otimes w}_{H^{s-3/4}}\le C_s\norm{v}_{H^s}\norm{w}_{H^s},
+ \qquad 2s-(s-3/4)>3/2 .
+\]
+This is the usual strict multiplication inequality, applied in
+finitely many smooth charts. Consequently
+$F(u)=C_hu-\diver(u\otimes u)$ maps bounded sets of $H^s$ Lipschitz
+continuously into $H^{s-7/4}$. On solenoidal fields the divergence is
+$\nabla_u u$. In the mild equation
+\[
+ u(t)=S(t)u(0)+\int_0^t S(t-s)P F(u(s))\,\dd s
+\]
+the cost in $H^1$ is therefore an integrable kernel $C(t-s)^{-7/8}$
+on bounded sets. Contraction on a ball in $C([0,b];H^1)$ for small
+$b>0$ yields existence and continuous dependence. Restarting gives
+uniqueness on any common interval. Solenoidality is preserved.
+
+The integral also gains $1/8$ of a derivative over the input
+regularity $s\ge1$, since $(7/4+1/8)/2<1$. The improved norm is
+continuous by strong continuity away from zero lag and integrability
+at zero lag. Iterating from $s=1$ gives continuous dependence on
+time in all spatial Sobolev norms for smooth data, and on compact
+positive time intervals for $H^1$ data by restarting successively
+at earlier positive times. The equation now gives time derivatives
+of every order. The pressure is recovered from
+$\nabla p=(I-P)F(u)$ by elliptic inversion with the stated
+normalization.
+
+For $H^1$ data, on any compact interval of existence starting at
+zero with $\sup_t\norm{u(t)}_{H^1}\le B$, we have
+\[
+ \norm{F(u)}_2\le C_B(1+\norm{u}_{H^2}^{1/2})
+\]
+by $H^1\hookrightarrow L^6$ and interpolation for
+$\norm{\nabla u}_3$. Testing the projected equation against $Au$
+at positive times, using
+$\norm u_{H^2}\le C(\norm{Au}_2+\norm u_2)$ and absorbing by Young's
+inequality, gives
+\[
+ \frac{\dd}{\dd t}\norm{A^{1/2}u}_2^2+\norm{Au}_2^2\le C_B .
+\]
+Integrating down to zero by $H^1$ continuity yields
+$u\in L^2_tH^2_x$ and $\partial_tu,\nabla p\in L^2_tL^2_x$.
+Conversely, strong solutions continuous in $H^1$ satisfy the mild
+formula by variation of constants.
+
+\emph{The projected kernel.}
+Write $d(x,y)$ for distance, working on one component at a time.
+For $0<\tau\le1$ the kernel $K_\tau$ of $S(\tau)P$ satisfies
+\begin{equation}\label{eq:regular-kernel}
+ \abs{\nabla_y^j K_\tau(x,y)}
+ \le C(\sqrt{\tau}+d(x,y))^{-3-j},\qquad j=0,1 .
+\end{equation}
+We give details because projection allows a tail even at arbitrarily
+short times. For the unprojected scalar and one-form heat kernels
+$H_\tau^{(0)},H_\tau^{(1)}$, derivatives of total order $m$ in the
+two variables are bounded by
+\begin{equation}\label{eq:regular-heat}
+ C_{m,N}\,b^{-3-m}(1+d(x,y)/b)^{-N},\qquad b=\sqrt{\tau},
+\end{equation}
+for every $N$. Here is a proof of the estimate. Write $L$ for
+either nonnegative Laplacian. For large integer $k$, evaluation
+of $\nabla^i(I+b^2 L)^{-k}$ at a point has $L^2$ operator norm
+at most $C_i b^{-3/2-i}$. Indeed Sobolev embedding on coordinate
+balls of radius comparable to $b$, rescaled to unit size, bounds
+$\abs{\nabla^i f(x)}$ by
+$C_i b^{-3/2-i}\sum_{\ell=0}^{i+2} b^\ell\norm f_{H^\ell}$.
+Apply elliptic norm equivalence and the spectral theorem.
+Factoring out $(I+b^2L)^{-k}$ on both sides of a multiplier
+$G(b\sqrt L)$ therefore bounds its differentiated kernel by
+\[
+ C b^{-3-m}\sup_\xi (1+\xi^2)^{2k}|G(\xi)|.
+\]
+This suffices for $G(\xi)=e^{-\xi^2}$ when $d(x,y)\le 4b$.
+Otherwise put $D_0=d(x,y)/b$ and in the Fourier cosine representation
+of $G$ discard the part with a smooth cutoff equal to one for
+$|s|\le D_0/4$ and supported in $|s|\le D_0/2$.
+Indeed $\cos(sb\sqrt L)$ propagates at speed one in wave time $sb$,
+so the discarded kernel vanishes near $(x,y)$. This finite propagation
+property follows by integrating the wave energy with density
+$|\partial_t f|^2+|\nabla f|^2+|f|^2$ on shrinking balls.
+The boundary flux is nonpositive at unit shrink speed and the
+bounded zeroth-order term in the Weitzenb\"ock formula costs at
+most a constant times the energy, so zero initial energy persists.
+For the remaining multiplier the displayed supremum is
+$O_N(D_0^{-N})$, by integrating by parts up to $4k$ times in $s$
+against the Gaussian Fourier transform with the complementary
+cutoff. This proves \eqref{eq:regular-heat}.
+
+Identifying vectors and one-forms, Hodge decomposition and heat
+commutation give
+\[
+ K_\tau(x,y)=H_\tau^{(1)}(x,y)
+   -\int_\tau^\infty \dd_x\dd_y H_s^{(0)}(x,y)\,\dd s ,
+\]
+where $\dd_x,\dd_y$ are exterior derivatives in the respective
+variables. Indeed the exact projection is $\dd L_0^{-1}\dd^*$,
+with $L_0$ the scalar Laplacian inverted off the constants.
+The differentiated scalar kernel decays exponentially for $s\ge1$
+by the spectral gap on that subspace and smoothing at fixed time.
+For $s\le1$ integrate \eqref{eq:regular-heat} with $m=2+j$,
+splitting at $s=d(x,y)^2$ when this lies inside the interval.
+This gives \eqref{eq:regular-kernel}.
+
+\emph{Local improvement.}
+In particular, for $1\le r\le q\le\infty$,
+\[
+ \norm{S(\tau)P\diver G}_{q}
+ \le C\tau^{-1/2-(3/2)(1/r-1/q)}\norm G_r .
+\]
+Integrate by parts in $y$ and apply Young's inequality in charts
+to the bound with $j=1$, using comparability to Euclidean distance
+near the diagonal. On separated sets this operator is uniformly
+bounded from $L^1$ to $L^\infty$. Likewise the $j=0$ estimate gives
+$\norm{S(\tau)P}_{L^6\to L^\infty}\le C\tau^{-1/4}$ by H\"older.
+
+Set $\beta_0=1/4-\kappa$. Suppose on an open $D_1\subset D$ that
+$\norm{u(t)}_{L^p(D_1)}\le C(1-t)^{-\beta}$ for $1/2\le t<1$.
+On $D_2\Subset D_1$ the same estimate holds with $q,\beta'$ if
+\[
+ 6\le p\le q\le\infty,\qquad 0\le\beta'\le\beta,\qquad
+ \beta-\beta'+\tfrac32(1/p-1/q)<\kappa .
+\]
+Indeed restart at $1/2$. The initial term is bounded by smoothness.
+The $C_hu$ term is bounded in sup norm after integration since
+$\int_{1/2}^t(t-s)^{-1/4}(1-s)^{-1/4}\,\dd s\le C$.
+Split the tensor $u\otimes u$ by a smooth cutoff supported in
+$D_1$ and equal to one near $\overline D_2$. Its distant part costs
+at most $C\int_{1/2}^t\norm{u(s)}_2^2\,\dd s\le C$ by
+\eqref{eq:regular-input} and finite volume. For the near part use
+$1/r=1/6+1/p$ and the two local bounds. With $\delta=1-t$ the
+resulting $L^q$ estimate for this term is
+\[
+ C\int_0^{t-1/2}
+ \tau^{-3/4-(3/2)(1/p-1/q)}(\delta+\tau)^{-\beta_0-\beta}
+ \,\dd\tau\le C'\delta^{-\beta'} .
+\]
+After factoring out $\delta^{-\beta'}$, the remaining power of
+$\tau$ is integrable by the strict inequality above. Subdivide
+the segment in $(1/p,\beta)$ from $(1/6,\beta_0)$ to $(0,0)$
+into sufficiently many equal parts and use nested open sets
+between $D$ and $D'$. This proves the asserted boundedness.
+\end{proof}
+
+\section{The first singular set and physical scaling}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+There are positive constants $c_0,C_0$ with
+\[
+ c_0\le \norm{\partial W(\sigma)}_2\le C_0,\qquad
+ c_0\le \norm{W(\sigma)}_6\le C_0
+ \qquad(\sigma\in\R).
+\]
+Indeed the norms are continuous and periodic by the decay and
+orthogonal return, and neither vanishes by \cite[Lemma~4.2]{AB}
+and decay. By uniform integrability of both tails, the two lower
+bounds, with $c_0/2$, hold already on a ball $B_L$ with fixed $L$.
+Thus on each $B_{L\sqrt{\delta_t}}$ in scaled volume coordinates
+the Euclidean gradient and $L^6$ norms of $a$ are at least
+$(c_0/2)\delta_t^{-1/4}$ if $R>2L$. For the gradient in the
+metric, replacing partial derivatives by covariant ones costs at
+most $C_R\eps^2\delta_t^{-1/4}$ in $L^2$ by \eqref{eq:charts},
+H\"older and the $L^6$ bound. The metric comparisons are uniform.
+
+Choose $\eta$ in Proposition~\ref{prop:glue} so small that subtracting
+$C\eta\delta_t^{-1/4+\kappa}$ leaves a positive fixed multiple of
+$\delta_t^{-1/4}$ in both estimates. Choose $R$ and then $\eps$ as
+there, imposing the preceding requirements too. Take $K$ sufficiently
+large compared with $R$ that separation by $K\eps$ in $g$ makes all
+$8R$ charts disjoint and their $R$ balls lie inside the corresponding
+$g$-balls of radius $K\eps/4$. This is possible by uniform coordinate
+comparability. The normalized background $b_0=T b$ satisfies
+\[
+ \norm{b_0}_{X_\eps}=T\eps^{-3/2}
+    (\norm{\nabla^g b}_{L^2(g)}+\norm b_{L^2(g)})=O_{b,g,\nu}(\eps^{1/2}).
+\]
+All requirements hold once $T_0$ is sufficiently small.
+
+Let $v=a_M+z$ be the resulting normalized flow, smooth on $[0,1)$
+by Proposition~\ref{prop:regular}. The bounds just proved and the
+global upper estimates give
+$\norm{\nabla^h v(t)}_2\asymp\delta_t^{-1/4}$.
+The local $L^6$ lower bound on shrinking balls forces unbounded
+velocity in every backward cylinder at each $p_i$, as in
+\cite[Section~4]{Chen} and \cite[Proposition~4.1]{Wall}. On a neighborhood
+of any other point, chosen with closure disjoint from all the centers,
+$a_M$ is uniformly bounded by the profile and cutoff estimates,
+with constants now allowed to depend on the locations and $\eps$.
+Together with the $Y^\kappa_\eps$ estimate on $z$ this gives
+\eqref{eq:regular-input}. Proposition~\ref{prop:regular} excludes
+any further singular point.
+
+Return to $u(t)=T^{-1}v(t/T)$ on $(M,g)$. This change preserves the
+singular set. Indeed a normalized cylinder of radius $\rho$ fits
+inside a physical cylinder of radius $r$ if
+$\rho<\min(r/\eps,r/\sqrt T)$, and conversely for
+$r<\min(\eps\rho,\sqrt T\rho)$. The gradient norm is
+multiplied by $\eps^{3/2}/T$, which gives the stated rate.
+The normalized initial change has uniformly bounded $L^p$ and
+gradient $L^2$ norms for fixed $R$, by smoothness at zero, the
+support bound and finite dimensionality of $E$. For a vector field
+the physical $L^p$ factor is $\eps^{1+3/p}/T=\nu\eps^{3/p-1}$.
+The $H^s$ estimate follows by interpolating the $L^2$ and $H^1$
+bounds on $(M,g)$. Each summand is solenoidal and supported in
+a contractible coordinate neighborhood. A harmonic one-form is
+exact there, so integration by parts proves orthogonality. This
+finishes the proof for both choices of $C_g$.
+\end{proof}
+
+The construction concerns the solution up to its first singular time.
+It makes no assertion about continuation beyond that time. All
+breakdown conclusions rely on Hypothesis~\ref{hyp:profile}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AB}
+L.~Alp\"oge and T.~Buckmaster, \emph{Finite-time blow-up for the Navier--Stokes equations},
+\href{https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546}{manuscript and repository}, 2026.
+\bibitem{Chen}
+Chen Jingzhi, \emph{Several prescribed singular points for unforced Navier--Stokes flow on the three-torus},
+\href{https://doi.org/10.5281/zenodo.25443626}{doi:10.5281/zenodo.25443626}, 2026.
+\bibitem{Jaswal}
+M.~Jaswal, \emph{A remark on the density of blow-up data for the Navier--Stokes equations},
+\href{https://hexagonmath.org/pdf/2611.00874v1}{Hexagon 2611.00874v1}, 2026.
+\bibitem{PV}
+B.~Pineau and V.~Vicol, \emph{On rotated backwards self-similar solutions
+of the incompressible 3D Navier--Stokes equations},
+\href{https://arxiv.org/abs/2607.09619v2}{arXiv:2607.09619v2}, 2026.
+\bibitem{Wall}
+D.~Goel, \emph{The Alp\"oge--Buckmaster Profile Would Let Us Prescribe the Exact Finite Blowup Set for No-Slip Navier--Stokes Flow in Any Smooth Bounded 3D Container},
+Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25647336}{doi:10.5281/zenodo.25647336}.
+\end{thebibliography}
+\end{document}
